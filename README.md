@@ -1,8 +1,7 @@
 # Fetch resolved-rate twist controller — ROS 1 Noetic
 
 A simulation-oriented implementation for Ubuntu 20.04, Fetch Gazebo's `gazebo11`
-branch, and the IRVL `fetch_description` model. It uses Fetch's
-`robot_controllers` framework, not `ros_control`.
+branch, and the IRVL repo model. 
 
 ## Validation status
 
