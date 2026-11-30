@@ -1,71 +1,233 @@
-# Fetch resolved-rate twist controller — ROS 1 Noetic
+# Fetch Resolved-Rate Twist Controller — ROS 1 Noetic
 
-A simulation-oriented implementation for Ubuntu 20.04, Fetch Gazebo's `gazebo11`
-branch, and the IRVL repo model.
+A simulation-oriented implementation for Ubuntu 20.04, Fetch Gazebo's
+`gazebo11` branch, and the IRVL repository model.
 
-#### Simulation Environment Setup ####
+---
 
+## 1. Simulation Environment Setup
+
+### Terminal 1 — Launch Simulation
+
+```bash
 source /opt/ros/noetic/setup.bash
 source ~/IRVL_ws_Official/devel/setup.bash
 roslaunch fetch_test_arm_controller simulation.launch
+```
+
+### Terminal 2 — Launch Controller (if not already running)
+
+```bash
+source ~/IRVL_ws_Official/devel/setup.bash
 roslaunch fetch_test_arm_controller control.launch
+```
+
+### Terminal 3 — Activate Controller
+
+```bash
+source ~/IRVL_ws_Official/devel/setup.bash
 rosrun fetch_test_arm_controller activate.py
+```
 
-# Keyboard Control
-rosrun fetch_test_arm_controller keyboard.py --frame base_link --linear #Number --angular #Number
+---
 
+## 2. Keyboard Control
 
+```bash
+rosrun fetch_test_arm_controller keyboard.py --frame base_link --linear 0.02 --angular 0.10
+```
 
+---
 
-#### Velocity Metrics ####
+## 3. Controller Configuration
 
-##How to adjust (you get the idea)::
+### Adjust Controller Parameters
+
+```bash
 roscd fetch_test_arm_controller
 nano config/controller.yaml
+```
 
-##How to access velocity data::
-# Linear Velocity Limit
+### Restart Controller After Configuration Changes
+
+```bash
+roslaunch fetch_test_arm_controller control.launch
+```
+
+---
+
+## 4. Damping
+
+### Damping Coefficient
+
+```bash
+rosparam get /twist_controller/damping
+```
+
+### Singularity Threshold
+
+```bash
+rosparam get /twist_controller/singularity_threshold
+```
+
+---
+
+## 5. Velocity Limits
+
+### Linear Velocity Limit
+
+```bash
 rosparam get /twist_controller/linear_velocity_limit
+```
 
-# Angular Velocity Limit
+### Angular Velocity Limit
+
+```bash
 rosparam get /twist_controller/angular_velocity_limit
+```
 
-# Requested velocity
+### Joint Velocity Limits
+
+```bash
+rosparam get /twist_controller/velocity_limits
+```
+
+---
+
+## 6. Velocity Metrics
+
+### Activate Live Error Metrics
+
+```bash
+rosrun fetch_test_arm_controller live_velocity_metrics.py
+```
+
+### Requested Cartesian Velocity
+
+```bash
 rostopic echo /fetch_twist/command
+```
 
-# Limited target velocity
+### Limited Target Velocity
+
+```bash
 rostopic echo /twist_controller/target_twist
+```
 
-# Actual measured Cartesian velocity
+### Actual Measured Cartesian Velocity
+
+```bash
 rostopic echo /twist_controller/measured_twist
+```
 
-# RMS tracking errors
+### RMS Tracking Errors
+
+```bash
 rostopic echo /fetch_velocity_metrics
+```
 
+---
 
+## 7. Control and Operating Rates
 
+### Configured Operating Frequency
 
-#### Rate ####
+```bash
+rosparam get /twist_controller/operating_rate
+```
 
-# Operating frequency
+### Configured Algorithm Frequency
+
+```bash
+rosparam get /twist_controller/rate
+```
+
+### Monitor Operating Frequency
+
+```bash
 rostopic hz --wall-time /fetch_twist/command
+```
 
-# Algorithm publication frequency
+### Monitor Algorithm Publication Frequency
+
+```bash
 rostopic hz --wall-time /fetch_joint_velocity/command
+```
 
+### Monitor Joint Feedback Frequency
 
+```bash
+rostopic hz --wall-time /joint_states
+```
 
+---
 
-#### Coordinate Frame Options ####
+## 8. Coordinate Frame Options
 
-# Base frame
+### Base Frame
+
+```bash
 rosrun fetch_test_arm_controller keyboard.py --frame base_link
-# End effector frame
+```
+
+### End-Effector Frame
+
+```bash
 rosrun fetch_test_arm_controller keyboard.py --frame gripper_link
-# User defined frame
+```
+
+### User-Defined Frame
+
+```bash
 rosrun fetch_test_arm_controller keyboard.py --frame user_frame
+```
 
+### Adjust User-Defined Frame
 
+```bash
+roscd fetch_test_arm_controller
+nano config/controller.yaml
+```
+
+---
+
+## 9. Access Source Code
+
+### Resolved-Rate Controller
+
+```bash
+roscd fetch_test_arm_controller
+nano scripts/twist_controller.py
+```
+
+### Mathematical Algorithm Functions
+
+```bash
+roscd fetch_test_arm_controller
+nano calculations/control_math.py
+```
+
+### Keyboard-to-Twist Component Mapping
+
+```bash
+roscd fetch_test_arm_controller
+nano scripts/keyboard.py
+```
+
+### Velocity Error Metrics
+
+```bash
+roscd fetch_test_arm_controller
+nano scripts/live_velocity_metrics.py
+```
+
+---
+
+## 10. Deactivate Controller
+
+```bash
+rosrun fetch_test_arm_controller activate.py --stop
+```
 
 ## Source references
 
