@@ -1,3 +1,4 @@
+
 # Fetch Dynamic Arm Controller
 
 ROS 1 Noetic package for resolved-rate end-effector velocity control of the Fetch arm in Gazebo Classic. Send a Cartesian twist, select its coordinate frame, and monitor the resulting motion and velocity error.
@@ -158,6 +159,9 @@ The most recently read movement key selects one twist component; this is not sim
 
 ## Coordinate frames
 
+<img width="1448" height="1086" alt="Frames" src="https://github.com/user-attachments/assets/aedc195b-7b9b-4bd9-9614-5b4f698c0cf2" />
+
+
 The incoming `header.frame_id` selects the command frame. If it is empty, the controller uses `~default_frame`. Keyboard and trajectory commands explicitly populate `frame_id`.
 
 | Frame | Interpretation |
@@ -270,6 +274,8 @@ The full chain can include the torso. Its measured motion contributes to the ful
 **PyKDL computes the Jacobian; NumPy performs the SVD; custom code constructs the damped inverse.** This controller does not use MoveIt, Pinocchio, or IKFast for that calculation, even if those packages exist elsewhere in the workspace. There are no learned models or trained weights. Exact dependency versions are not pinned by this repository.
 
 ### Jacobian and inverse velocity calculation
+
+<img width="1448" height="1086" alt="Joint Speed Jacobian" src="https://github.com/user-attachments/assets/0771f4b9-70cd-4e70-bc03-4c901b047baa" />
 
 A twist is ordered `[vx, vy, vz, wx, wy, wz]`. Let `q` be joint positions and `qdot` joint velocities:
 
@@ -507,6 +513,9 @@ rosrun fetch_test_arm_controller check_feedback_timing.py
 ```
 
 ## Velocity error and evaluation
+
+<img width="1448" height="1086" alt="Twist Error Metrics Workflow" src="https://github.com/user-attachments/assets/84adafab-e30f-410b-9963-f90c15d3beee" />
+
 
 ### Live RMS
 
