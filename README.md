@@ -322,29 +322,68 @@ $$
 
 Limits are deterministic rules, not a separate dynamics model. Their application order is:
 
-1. **Cartesian norms:** after frame conversion, independently scale linear and angular vectors:
+Limits are deterministic rules, not a separate dynamics model. They are applied in this order:
 
-   $$
-   v_{limited}=v\min(1,v_{max}/\|v\|),\qquad
-   \omega_{limited}=\omega\min(1,\omega_{max}/\|\omega\|).
-   $$
+### 1. Cartesian speed limits
 
-   Zero vectors remain zero. These are magnitude limits rather than independent x/y/z clipping.
+After frame conversion, scale the linear and angular velocity vectors independently:
 
-2. **Joint-speed scaling:** after the damped inverse, use one scale factor for all joints:
+```math
+\mathbf{v}_{\mathrm{limited}}
+=
+\mathbf{v}\min\left(1,\frac{v_{\max}}{\|\mathbf{v}\|}\right)
+```
 
-   $$
-   a=\max\left(1,\max_i\frac{|\dot q_{raw,i}|}{\dot q_{max,i}}\right),
-   \qquad \dot q_{scaled}=\dot q_{raw}/a.
-   $$
+```math
+\boldsymbol{\omega}_{\mathrm{limited}}
+=
+\boldsymbol{\omega}\min\left(1,\frac{\omega_{\max}}{\|\boldsymbol{\omega}\|}\right)
+```
 
-   The Python node takes the smaller of configured and available URDF speed limits. The plugin independently checks its configured limits and joint-handle maxima.
+Zero vectors remain zero; the code does not divide by their magnitude.
 
-3. **Position margins:** predict one nominal update:
+These limits apply to each vector’s total magnitude, rather than clipping its x, y, and z components individually.
 
-   $$
-   q_{next}=q+\dot q_{scaled}\Delta t,\qquad \Delta t=1/\texttt{rate}.
-   $$
+### 2. Joint-speed scaling
+
+After the damped inverse calculation, calculate one scale factor for all joints:
+
+```math
+a =
+\max\left(
+1,\max_i\frac{|\dot{q}_{\mathrm{raw},i}|}{\dot{q}_{\max,i}}
+\right)
+```
+
+Then divide every joint velocity by that factor:
+
+```math
+\dot{\mathbf{q}}_{\mathrm{scaled}}
+=
+\frac{\dot{\mathbf{q}}_{\mathrm{raw}}}{a}
+```
+
+The Python controller uses the smaller of the configured and available URDF joint-speed limits. The plugin separately checks its configured limits and joint-handle maxima.
+
+### 3. Joint-position margins
+
+Predict the joint positions after one nominal control cycle:
+
+```math
+\mathbf{q}_{\mathrm{next}}
+=
+\mathbf{q}
++
+\dot{\mathbf{q}}_{\mathrm{scaled}}\Delta t
+```
+
+```math
+\Delta t = \frac{1}{\mathrm{rate}}
+```
+
+  Reduce any joint velocity that would move the predicted position beyond its allowed boundary, including the configured position margin.
+
+  This prediction is a position-limit check. The controller still sends joint velocities, and it reads fresh measured joint positions during the next cycle.
 
    Reduce outward velocities that would cross `lower + margin` or `upper - margin`; skip continuous joints. The plugin repeats a bound check using its update duration. This can change the velocity direction after scaling. It is not a collision or braking-distance model.
 
